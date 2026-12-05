@@ -9,7 +9,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="stylesheet" href="style.css?v=20261126">
+    <link rel="stylesheet" href="style.css?v=20261205">
 </head>
 <body>
     <!-- Matrix Background -->
@@ -279,55 +279,86 @@
     <!-- Contact Section -->
     <section id="contact">
         <h2 class="section-title"><span>05.</span> Contact</h2>
-        <div class="contact-container">
-            <div class="contact-info fade-in">
-                <div class="contact-item">
-                    <i class="fas fa-envelope contact-icon"></i>
-                    <div class="contact-text">
-                        <a href="mailto:david@daavid.dev">david@daavid.dev</a>
-                    </div>
-                </div>
-                <div class="contact-item">
-                    <i class="fas fa-phone contact-icon"></i>
-                    <div class="contact-text">
-                        <a href="tel:+36706084996">+36 70 608 4996</a>
-                    </div>
-                </div>
-                <div class="contact-item">
-                    <i class="fab fa-github contact-icon"></i>
-                    <div class="contact-text">
-                        <a href="https://github.com/daavid-codes" target="_blank">github.com/daavid-codes</a>
-                    </div>
-                </div>
-                <div class="contact-item">
-                    <i class="fab fa-linkedin contact-icon"></i>
-                    <div class="contact-text">
-                        <a href="https://linkedin.com/in/tothdavid1/" target="_blank">linkedin.com/in/tothdavid1</a>
-                    </div>
+        <div class="editor contact-term fade-in" id="contact-term">
+            <div class="terminal-header editor-header">
+                <div class="terminal-btn red"></div>
+                <div class="terminal-btn yellow"></div>
+                <div class="terminal-btn green"></div>
+                <div class="editor-tabs" role="tablist" aria-label="Contact">
+                    <button type="button" class="editor-tab active" role="tab" id="tab-info" aria-selected="true" aria-controls="panel-info">contact.txt</button>
+                    <button type="button" class="editor-tab" role="tab" id="tab-mail" aria-selected="false" aria-controls="contact-form" tabindex="-1">contact.sh</button>
                 </div>
             </div>
-            <form class="contact-form fade-in" id="contact-form" novalidate>
-                <div class="form-group">
-                    <input type="text" class="form-input" id="name" name="name" placeholder=" " autocomplete="name" required>
-                    <label for="name" class="form-label">Name</label>
+
+            <div class="editor-body term-panel" role="tabpanel" id="panel-info" aria-labelledby="tab-info">
+                    <div class="code-line term-line" style="--i: 0"><span class="code-text"><span class="tok-prop">david@daavid</span>:<span class="tok-annot">~</span><span class="term-sym">$</span> cat contact.txt</span></div>
+                    <div class="code-line term-line" style="--i: 1"><span class="code-text"><span class="tok-type">Email:</span>    <a class="term-link" href="mailto:david@daavid.dev">david@daavid.dev</a></span></div>
+                    <div class="code-line term-line" style="--i: 2"><span class="code-text"><span class="tok-type">Phone:</span>    <a class="term-link" href="tel:+36706084996">+36 70 608 4996</a></span></div>
+                    <div class="code-line term-line" style="--i: 3"><span class="code-text"><span class="tok-type">GitHub:</span>   <a class="term-link" href="https://github.com/daavid-codes" target="_blank" rel="noopener">github.com/daavid-codes</a></span></div>
+                    <div class="code-line term-line" style="--i: 4"><span class="code-text"><span class="tok-type">LinkedIn:</span> <a class="term-link" href="https://linkedin.com/in/tothdavid1/" target="_blank" rel="noopener">linkedin.com/in/tothdavid1</a></span></div>
+                    <div class="code-line term-line" style="--i: 5"><span class="code-text"></span></div>
+                    <div class="code-line term-line" style="--i: 6"><span class="code-text"><button type="button" class="term-hint" data-open-tab="tab-mail"><span class="tok-comment"># want to write me a message? run ./contact.sh</span></button></span></div>
+                    <div class="code-line term-line" style="--i: 7"><span class="code-text"><span class="tok-prop">david@daavid</span>:<span class="tok-annot">~</span><span class="term-sym">$</span> <span class="terminal-cursor"></span></span></div>
+            </div>
+
+            <form class="editor-body term-panel wizard" id="contact-form" role="tabpanel" aria-labelledby="tab-mail" novalidate hidden>
+                <div class="term-line wiz-line"><span class="code-text"><span class="tok-prop">david@daavid</span>:<span class="tok-annot">~</span><span class="term-sym">$</span> <span id="wiz-cmd"></span></span></div>
+                <div class="wiz-body" id="wiz-body" hidden>
+                    <div class="term-line wiz-line term-out">Hi! Answer a few questions and your message lands straight in my inbox.</div>
+                    <div class="wiz-step" data-step="name" hidden>
+                        <div class="wiz-row">
+                            <label for="name" class="wiz-q"><span class="wiz-mark">?</span> Your name:</label>
+                            <input type="text" id="name" name="name" class="wiz-input" spellcheck="false" autocapitalize="off" autocomplete="name" enterkeyhint="next" required>
+                            <button type="button" class="wiz-next" aria-label="Next">↵</button>
+                        </div>
+                        <p class="wiz-err" aria-live="polite"></p>
+                    </div>
+                    <div class="wiz-step" data-step="email" hidden>
+                        <div class="wiz-row">
+                            <label for="email" class="wiz-q"><span class="wiz-mark">?</span> Your email:</label>
+                            <input type="email" id="email" name="email" class="wiz-input" spellcheck="false" autocapitalize="off" autocomplete="email" inputmode="email" enterkeyhint="next" required>
+                            <button type="button" class="wiz-next" aria-label="Next">↵</button>
+                        </div>
+                        <p class="wiz-err" aria-live="polite"></p>
+                    </div>
+                    <div class="wiz-step" data-step="subject" hidden>
+                        <div class="wiz-row">
+                            <label for="subject" class="wiz-q"><span class="wiz-mark">?</span> Subject: <span class="wiz-hint">(optional)</span></label>
+                            <input type="text" id="subject" name="subject" class="wiz-input" spellcheck="false" autocapitalize="off" enterkeyhint="next">
+                            <button type="button" class="wiz-next" aria-label="Next">↵</button>
+                        </div>
+                        <p class="wiz-err" aria-live="polite"></p>
+                    </div>
+                    <div class="wiz-step" data-step="message" hidden>
+                        <div class="wiz-row">
+                            <label for="message" class="wiz-q"><span class="wiz-mark">?</span> Message: <span class="wiz-hint">(Shift+Enter for a new line)</span></label>
+                            <textarea id="message" name="message" class="wiz-input" rows="1" enterkeyhint="next" required></textarea>
+                            <button type="button" class="wiz-next" aria-label="Next">↵</button>
+                        </div>
+                        <p class="wiz-err" aria-live="polite"></p>
+                    </div>
+                    <div class="wiz-step" data-step="confirm" hidden>
+                        <div class="wiz-row">
+                            <label for="confirm" class="wiz-q"><span class="wiz-mark">?</span> Send this message? <span class="wiz-hint">[Y/n]</span></label>
+                            <input type="text" id="confirm" name="confirm" class="wiz-input" spellcheck="false" autocapitalize="off" maxlength="3" autocomplete="off" enterkeyhint="send" placeholder="Y/n">
+                            <button type="button" class="wiz-next" aria-label="Next">↵</button>
+                        </div>
+                        <p class="wiz-err" aria-live="polite"></p>
+                    </div>
+                    <!-- spam trap: real visitors never see or fill this -->
+                    <input type="checkbox" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <div class="wiz-log" id="wiz-log" role="status" aria-live="polite"></div>
                 </div>
-                <div class="form-group">
-                    <input type="email" class="form-input" id="email" name="email" placeholder=" " autocomplete="email" required>
-                    <label for="email" class="form-label">Email</label>
-                </div>
-                <div class="form-group">
-                    <input type="text" class="form-input" id="subject" name="subject" placeholder=" ">
-                    <label for="subject" class="form-label">Subject</label>
-                </div>
-                <div class="form-group">
-                    <textarea class="form-input" id="message" name="message" placeholder=" " required></textarea>
-                    <label for="message" class="form-label">Message</label>
-                </div>
-                <!-- spam trap: real visitors never see or fill this -->
-                <input type="checkbox" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-                <button type="submit" class="btn submit-btn">Send Message</button>
-                <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
             </form>
+
+            <div class="editor-status">
+                <span><i class="fas fa-code-branch"></i> main</span>
+                <span class="editor-status-right">
+                    <span id="contact-status">contact.txt</span>
+                    <span>UTF-8</span>
+                    <span>bash</span>
+                </span>
+            </div>
         </div>
     </section>
 
@@ -348,6 +379,6 @@
         <i class="fas fa-arrow-up"></i>
     </div>
 
-    <script src="index.js?v=20261126"></script>
+    <script src="index.js?v=20261205"></script>
 </body>
 </html>

@@ -166,45 +166,163 @@
         if (document.fonts) document.fonts.ready.then(drawGitGraph);
         drawGitGraph();
 
-        // Contact form: delivered by Web3Forms (https://web3forms.com).
-        // The access key is meant to be public; it only lets this form email the inbox it was created for.
+        // Contact: one terminal window with two tabs, contact.txt and an interactive ./contact.sh wizard.
+        // Messages are delivered by Web3Forms (https://web3forms.com). The access key is meant to be
+        // public; it only lets this form email the inbox it was created for.
         const WEB3FORMS_ACCESS_KEY = 'eccdeef6-f886-4d9c-b414-a0e6e0627fec';
-        const contactForm = document.getElementById('contact-form');
+        const contactTerm = document.getElementById('contact-term');
 
-        if (contactForm) {
-            const status = document.getElementById('form-status');
-            const button = contactForm.querySelector('.submit-btn');
-            const setStatus = (text, type = '') => {
-                status.textContent = text;
-                status.className = 'form-status ' + type;
+        if (contactTerm) {
+            const form = document.getElementById('contact-form');
+            const tabs = [...contactTerm.querySelectorAll('[role="tab"]')];
+            const status = document.getElementById('contact-status');
+            const cmd = document.getElementById('wiz-cmd');
+            const body = document.getElementById('wiz-body');
+            const log = document.getElementById('wiz-log');
+            const steps = [...form.querySelectorAll('.wiz-step')];
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const sleep = ms => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
+            let current = -1;   // index of the active step, -1 before the wizard starts
+            let started = false;
+            let sending = false;
+
+            const field = i => steps[i].querySelector('.wiz-input');
+            const err = (i, text) => { steps[i].querySelector('.wiz-err').textContent = text ? `✗ ${text}` : ''; };
+            const print = (text, cls = '') => {
+                const p = document.createElement('p');
+                p.textContent = text;
+                if (cls) p.className = cls;
+                log.appendChild(p);
+                return p;
+            };
+            const autosize = el => {
+                if (el.tagName !== 'TEXTAREA') return;
+                el.style.height = 'auto';
+                el.style.height = el.scrollHeight + 'px';
+            };
+            const updateStatus = () => {
+                const mail = tabs[1].classList.contains('active');
+                if (!mail) status.textContent = 'contact.txt';
+                else if (current < 0) status.textContent = 'contact.sh';
+                else status.textContent = `step ${Math.min(current + 1, steps.length)}/${steps.length}`;
             };
 
-            contactForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
+            // --- tabs ---
+            const selectTab = (tab, focusTab = false) => {
+                tabs.forEach(t => {
+                    const on = t === tab;
+                    t.classList.toggle('active', on);
+                    t.setAttribute('aria-selected', on);
+                    t.tabIndex = on ? 0 : -1;
+                    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+                });
+                if (focusTab) tab.focus();
+                updateStatus();
+                if (tab.id === 'tab-mail') startWizard();
+            };
+            tabs.forEach((tab, i) => {
+                tab.addEventListener('click', () => selectTab(tab));
+                tab.addEventListener('keydown', e => {
+                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                    e.preventDefault();
+                    selectTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+                });
+            });
+            contactTerm.querySelectorAll('[data-open-tab]').forEach(btn =>
+                btn.addEventListener('click', () => selectTab(document.getElementById(btn.dataset.openTab))));
 
-                if (!contactForm.checkValidity()) {
-                    const invalid = contactForm.querySelector(':invalid');
-                    setStatus(invalid.type === 'email' && invalid.value
-                        ? '> Please enter a valid email address.'
-                        : '> Please fill in your name, email and message.', 'error');
-                    invalid.focus();
+            // --- wizard ---
+            const activate = i => {
+                current = i;
+                steps.forEach((st, j) => {
+                    st.hidden = j > i;
+                    st.classList.toggle('done', j < i);
+                    st.querySelector('.wiz-mark').textContent = j < i ? '✔' : '?';
+                    field(j).readOnly = j < i;
+                    field(j).tabIndex = j === i ? 0 : -1;
+                });
+                if (i < steps.length) {
+                    field(i).focus({ preventScroll: true });
+                    steps[i].scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+                }
+                updateStatus();
+            };
+
+            async function startWizard() {
+                if (started) {
+                    if (current >= 0 && current < steps.length) field(current).focus({ preventScroll: true });
                     return;
                 }
+                started = true;
+                for (const ch of './contact.sh') {
+                    cmd.textContent += ch;
+                    await sleep(45);
+                }
+                await sleep(250);
+                body.hidden = false;
+                activate(0);
+            }
 
-                const data = Object.fromEntries(new FormData(contactForm));
+            const validate = i => {
+                const el = field(i);
+                const v = el.value.trim();
+                switch (steps[i].dataset.step) {
+                    case 'name': return v ? '' : 'name: cannot be empty';
+                    case 'email':
+                        if (!v) return 'email: cannot be empty';
+                        return el.checkValidity() && /\S+@\S+\.\S+/.test(v) ? '' : `email: '${v}' is not a valid address`;
+                    case 'message': return v ? '' : 'message: cannot be empty';
+                    case 'confirm': return /^(y|yes|n|no)?$/i.test(v) ? '' : "please answer 'y' or 'n'";
+                    default: return '';
+                }
+            };
+
+            const next = async () => {
+                if (sending || current < 0 || current >= steps.length) return;
+                const problem = validate(current);
+                err(current, problem);
+                if (problem) { field(current).focus(); return; }
+
+                if (steps[current].dataset.step !== 'confirm') { activate(current + 1); return; }
+
+                if (/^n/i.test(field(current).value.trim())) {
+                    // let them edit: walk through the answers again, keeping what they typed
+                    field(current).value = '';
+                    print('Okay, let\'s go through it again. Press Enter to keep an answer.');
+                    activate(0);
+                    return;
+                }
+                await send();
+            };
+
+            async function send() {
+                sending = true;
+                log.textContent = '';
+                steps[current].classList.add('done');
+                steps[current].querySelector('.wiz-mark').textContent = '✔';
+                field(current).readOnly = true;
+                current = steps.length;
+                updateStatus();
+
+                const data = Object.fromEntries(new FormData(form));
                 const payload = {
                     access_key: WEB3FORMS_ACCESS_KEY,
                     from_name: 'daavid.dev contact form',
-                    name: data.name,
-                    email: data.email,
-                    subject: data.subject ? `daavid.dev: ${data.subject}` : `daavid.dev: message from ${data.name}`,
+                    name: data.name.trim(),
+                    email: data.email.trim(),
+                    subject: data.subject.trim() ? `daavid.dev: ${data.subject.trim()}` : `daavid.dev: message from ${data.name.trim()}`,
                     message: data.message,
                     botcheck: !!data.botcheck
                 };
 
-                button.disabled = true;
-                button.textContent = 'Sending...';
-                setStatus('');
+                print('Connecting to mail server...');
+                await sleep(300);
+                const progress = print('Sending message [          ] 0%');
+                let pct = 0;
+                const timer = setInterval(() => {
+                    pct = Math.min(pct + 10, 90);
+                    progress.textContent = `Sending message [${'#'.repeat(pct / 10).padEnd(10)}] ${pct}%`;
+                }, reduceMotion ? 1000 : 120);
 
                 try {
                     const res = await fetch('https://api.web3forms.com/submit', {
@@ -215,16 +333,60 @@
                     const result = await res.json().catch(() => ({}));
                     if (!res.ok || !result.success) throw new Error(result.message || res.statusText);
 
-                    contactForm.reset();
-                    setStatus("> Message sent. I'll get back to you soon!", 'success');
-                } catch (err) {
-                    console.error('Contact form failed:', err);
-                    setStatus('> Something went wrong. Please email me directly at david@daavid.dev.', 'error');
+                    clearInterval(timer);
+                    progress.textContent = 'Sending message [##########] 100%';
+                    print(`✓ Delivered. Thanks, ${payload.name}! I'll reply to ${payload.email} soon.`, 'ok');
+                    finish('Send another message');
+                } catch (e) {
+                    clearInterval(timer);
+                    console.error('Contact form failed:', e);
+                    progress.textContent = 'Sending message [    failed]';
+                    print('✗ Could not send your message. Please email me directly at david@daavid.dev.', 'fail');
+                    finish('Try again', true);
                 } finally {
-                    button.disabled = false;
-                    button.textContent = 'Send Message';
+                    sending = false;
+                    updateStatus();
+                }
+            }
+
+            function finish(label, keep = false) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'term-hint';
+                btn.textContent = `↻ ${label}`;
+                btn.addEventListener('click', () => {
+                    log.textContent = '';
+                    if (!keep) form.reset();
+                    steps.forEach((st, i) => { err(i, ''); autosize(field(i)); });
+                    field(steps.length - 1).value = '';
+                    activate(keep ? steps.length - 1 : 0);
+                });
+                const p = document.createElement('p');
+                p.appendChild(btn);
+                log.appendChild(p);
+                btn.focus({ preventScroll: true });
+            }
+
+            steps.forEach((st, i) => {
+                const el = field(i);
+                el.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' && !(el.tagName === 'TEXTAREA' && e.shiftKey)) {
+                        e.preventDefault();
+                        next();
+                    }
+                });
+                el.addEventListener('input', () => { err(i, ''); autosize(el); });
+                st.querySelector('.wiz-next').addEventListener('click', next);
+            });
+
+            // clicking anywhere in the terminal puts the cursor back in the active prompt
+            form.addEventListener('click', e => {
+                if (e.target.closest('button, input, textarea, a')) return;
+                if (current >= 0 && current < steps.length && !window.getSelection().toString()) {
+                    field(current).focus({ preventScroll: true });
                 }
             });
+            form.addEventListener('submit', e => { e.preventDefault(); next(); });
         }
 
         // Editor/terminal windows "type in" their lines when they scroll into view
