@@ -166,13 +166,14 @@
             padding-top: 7rem;
         }
 
-        .hero-term {
-            max-width: 900px;
+        .editor.hero-term {
+            width: 100%;
+            max-width: 1140px;
             background-color: rgba(1, 22, 39, 0.92);
             backdrop-filter: blur(2px);
         }
 
-        .hero-body {
+        .editor-body.hero-body {
             padding: 1.25rem 1.5rem 1.5rem;
             cursor: text;
         }
@@ -200,10 +201,13 @@
         }
 
         .nf-logo {
-            margin: 0.4rem 0 0;
+            flex: 0 0 auto;
+            align-self: center;
+            margin: 0;
             font-family: 'Fira Code', monospace;
-            font-size: 0.95rem;
-            line-height: 1.15;
+            font-size: 0.8rem;
+            line-height: 1.1;
+            min-width: 44ch;
             background: linear-gradient(180deg, var(--electric-blue), #82aaff);
             -webkit-background-clip: text;
             background-clip: text;
@@ -1247,7 +1251,7 @@
                 padding-top: 5.5rem;
             }
 
-            .hero-body {
+            .editor-body.hero-body {
                 padding: 1rem 0.75rem 1.25rem;
             }
 

@@ -83,6 +83,67 @@
                 })();
             }
 
+            // the neofetch logo: an extruded "D" spinning in 3D, rendered as ASCII (donut.c style)
+            const logo = heroTerm.querySelector('.nf-logo');
+            if (logo && getComputedStyle(logo).display !== 'none') {
+                const COLS = 44, ROWS = 22, SHADES = '.,-~:;=!*#$@';
+                // 2D outline of the D: a bar on the left plus a half-ellipse bowl, with a matching hole
+                const inD = (x, y) => {
+                    const outer = x >= -0.9 && (x <= 0.3 ? Math.abs(y) <= 1 : (x - 0.3) ** 2 / 0.6 ** 2 + y * y <= 1);
+                    const hole = x >= -0.5 && (x <= 0.3 ? Math.abs(y) <= 0.6 : (x - 0.3) ** 2 / 0.27 ** 2 + y * y / 0.6 ** 2 <= 1);
+                    return outer && !hole;
+                };
+                // sample the solid's surface once: front/back faces and the side walls, each with a normal
+                const pts = [], STEP = 0.035, DEPTH = 0.3;
+                for (let x = -1; x <= 1; x += STEP) {
+                    for (let y = -1.05; y <= 1.05; y += STEP) {
+                        if (!inD(x, y)) continue;
+                        pts.push([x, y, -DEPTH, 0, 0, -1], [x, y, DEPTH, 0, 0, 1]);
+                        let nx = 0, ny = 0;
+                        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) {
+                            if (!inD(x + dx * STEP, y + dy * STEP)) { nx += dx; ny += dy; }
+                        }
+                        const len = Math.hypot(nx, ny);
+                        if (len) for (let z = -DEPTH; z <= DEPTH; z += STEP) pts.push([x, y, z, nx / len, ny / len, 0]);
+                    }
+                }
+                const light = [-0.5, 0.6, -0.62].map(v => v / Math.hypot(0.5, 0.6, 0.62));
+                const frame = t => {
+                    const a = t * 0.0008, cA = Math.cos(a), sA = Math.sin(a);
+                    const tilt = 0.25 * Math.sin(t * 0.0005), cT = Math.cos(tilt), sT = Math.sin(tilt);
+                    const zbuf = new Float32Array(COLS * ROWS), chars = new Array(COLS * ROWS).fill(' ');
+                    for (const [x, y, z, nx, ny, nz] of pts) {
+                        // spin around Y, then tilt around X
+                        const x1 = x * cA + z * sA, z1 = -x * sA + z * cA;
+                        const y2 = y * cT - z1 * sT, z2 = y * sT + z1 * cT;
+                        const nx1 = nx * cA + nz * sA, nz1 = -nx * sA + nz * cA;
+                        const ny2 = ny * cT - nz1 * sT, nz2 = ny * sT + nz1 * cT;
+                        const ooz = 1 / (z2 + 3.2);               // perspective
+                        const c = Math.round(COLS / 2 + x1 * ooz * 50);
+                        const r = Math.round(ROWS / 2 - y2 * ooz * 27);
+                        if (c < 0 || c >= COLS || r < 0 || r >= ROWS) continue;
+                        const i = r * COLS + c;
+                        if (ooz <= zbuf[i]) continue;
+                        zbuf[i] = ooz;
+                        const lum = nx1 * light[0] + ny2 * light[1] + nz2 * light[2];
+                        chars[i] = SHADES[Math.max(0, Math.min(SHADES.length - 1, Math.floor(Math.max(lum, 0.02) * SHADES.length)))];
+                    }
+                    let txt = '';
+                    for (let r = 0; r < ROWS; r++) txt += chars.slice(r * COLS, (r + 1) * COLS).join('') + '\n';
+                    logo.textContent = txt;
+                };
+                if (reduceMotion) frame(-600);
+                else {
+                    let visible = true, last = 0;
+                    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(logo);
+                    const loop = t => {
+                        if (visible && !document.hidden && t - last > 40) { frame(t); last = t; }
+                        requestAnimationFrame(loop);
+                    };
+                    requestAnimationFrame(loop);
+                }
+            }
+
             const print = (text, cls = '') => {
                 const p = document.createElement('p');
                 p.textContent = text;
