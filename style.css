@@ -88,13 +88,25 @@
             transition: var(--transition);
         }
 
-        .nav-links a:hover::after {
+        .nav-links a:hover::after,
+        .nav-links a.current::after {
             width: 100%;
         }
 
+        .nav-links a.current {
+            color: var(--electric-blue);
+        }
+
+        /* the section you're on, shown as a path after the logo: daavid.dev/Skills */
+        .logo-path {
+            color: var(--light-slate);
+            font-weight: 400;
+        }
+
+
         .nav-links a span {
             color: var(--electric-blue);
-            margin-right: 5px;
+            margin-right: 2px;
         }
 
         .menu-btn {
@@ -147,76 +159,194 @@
             padding-top: 10rem;
         }
 
-        .home-content h1 {
-            font-size: clamp(2.5rem, 5vw, 4.5rem);
-            font-weight: 700;
-            color: var(--light-blue);
-            margin-bottom: 1rem;
+        /* visually hidden, still read by search engines and screen readers */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Hero: neofetch terminal */
+        #home {
+            align-items: center;
+            padding-top: 7rem;
+        }
+
+        .editor.hero-term {
+            width: 100%;
+            max-width: 1140px;
+            background-color: rgba(1, 22, 39, 0.92);
+            backdrop-filter: blur(2px);
+        }
+
+        .editor-body.hero-body {
+            padding: 1.25rem 1.5rem 1.5rem;
+            cursor: text;
+        }
+
+        .hero-line {
+            white-space: pre-wrap;
+        }
+
+        .hero-term .reveal {
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .hero-term .reveal.shown {
+            opacity: 1;
+            transform: none;
+        }
+
+        .neofetch {
+            display: flex;
+            align-items: flex-start;
+            gap: 2.5rem;
+            margin: 1rem 0 1.25rem;
+        }
+
+        .nf-logo {
+            flex: 0 0 auto;
+            align-self: center;
+            margin: 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
             line-height: 1.1;
+            min-width: 44ch;
+            background: linear-gradient(180deg, var(--electric-blue), #82aaff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            user-select: none;
         }
 
-        .home-content h2 {
-            font-size: clamp(1.5rem, 3vw, 2.5rem);
+        .nf-info {
+            min-width: 0;
+        }
+
+        .nf-title {
             font-weight: 600;
-            color: var(--slate);
-            margin-bottom: 2rem;
+            color: var(--light-blue);
         }
 
-        .home-content p {
-            max-width: 600px;
-            margin-bottom: 3rem;
+        .nf-rule {
             color: var(--slate);
         }
 
-        .typing-text {
-            color: var(--electric-blue);
-            font-family: 'Fira Code', monospace;
-            font-size: clamp(1rem, 2vw, 1.2rem);
-            margin-bottom: 2rem;
+        .nf-row {
+            display: flex;
+            gap: 0.6rem;
         }
 
-        .btn {
-            display: inline-block;
-            background: transparent;
+        .nf-key {
+            flex: 0 0 5.5rem;
+            color: #ecc48d;
+            font-weight: 600;
+        }
+
+        .nf-val {
+            color: var(--light-slate);
+            min-width: 0;
+        }
+
+        .nf-colors {
+            display: flex;
+            margin-top: 0.75rem;
+        }
+
+        .nf-colors span {
+            width: 1.6rem;
+            height: 1rem;
+        }
+
+        .nf-colors span:nth-child(1) { background: #1d3b53; }
+        .nf-colors span:nth-child(2) { background: #ff5f56; }
+        .nf-colors span:nth-child(3) { background: #27c93f; }
+        .nf-colors span:nth-child(4) { background: #ffbd2e; }
+        .nf-colors span:nth-child(5) { background: #82aaff; }
+        .nf-colors span:nth-child(6) { background: #c792ea; }
+        .nf-colors span:nth-child(7) { background: #64ffda; }
+        .nf-colors span:nth-child(8) { background: #d6deeb; }
+
+        .hero-out p {
+            white-space: pre-wrap;
+            color: var(--light-slate);
+        }
+
+        .hero-out .help-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .hero-out .help-row span:first-child {
+            flex: 0 0 22rem;
             color: var(--electric-blue);
-            font-family: 'Fira Code', monospace;
-            font-size: 0.9rem;
-            padding: 1rem 1.75rem;
-            border: 1px solid var(--electric-blue);
+        }
+
+        .hero-out .help-row span:last-child {
+            color: #637777;
+        }
+
+        .hero-out .cmd {
+            color: #d6deeb;
+        }
+
+        .hero-out .ok {
+            color: var(--electric-blue);
+        }
+
+        .hero-out .warn {
+            color: #ff6b81;
+        }
+
+        .hero-out .dim {
+            color: #637777;
+        }
+
+        .hero-prompt {
+            display: flex;
+            align-items: baseline;
+        }
+
+        .hero-prompt label {
+            white-space: pre;
+        }
+
+        .hero-prompt .wiz-input {
+            color: #d6deeb;
+        }
+
+        .hero-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .hero-chip {
+            background: none;
+            border: 1px solid rgba(100, 255, 218, 0.3);
             border-radius: 4px;
-            text-decoration: none;
+            padding: 0.1rem 0.7rem;
+            color: var(--electric-blue);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
             cursor: pointer;
             transition: var(--transition);
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
         }
 
-        .btn:hover {
-            background: rgba(100, 255, 218, 0.1);
-            transform: translateY(-3px);
-            box-shadow: 0 10px 20px -10px rgba(100, 255, 218, 0.3);
-        }
-
-        .btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--electric-blue);
-            transform: translateX(-100%);
-            transition: var(--transition);
-            z-index: -1;
-        }
-
-        .btn:hover::before {
-            transform: translateX(0);
-        }
-
-        .btn:hover {
-            color: var(--deep-navy);
+        .hero-chip:hover,
+        .hero-chip:focus-visible {
+            background-color: rgba(100, 255, 218, 0.1);
+            border-color: var(--electric-blue);
+            outline: none;
         }
 
         /* About Section */
@@ -762,152 +892,247 @@
             background-color: var(--dark-blue);
         }
 
-        .contact-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 3rem;
+        .contact-term {
+            max-width: 860px;
         }
 
-        .contact-info {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
+        /* tabs are buttons here so they can be clicked and focused */
+        button.editor-tab {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: 'Fira Code', monospace;
+            transition: color 0.2s;
         }
 
-        .contact-item {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
+        button.editor-tab:hover {
+            color: var(--light-blue);
         }
 
-        .contact-icon {
-            font-size: 1.5rem;
-            color: var(--electric-blue);
+        button.editor-tab.active {
+            background-color: #011627;
         }
 
-        .contact-text {
-            font-size: 1.1rem;
+        button.editor-tab:focus-visible,
+        .wiz-next:focus-visible,
+        .term-hint:focus-visible {
+            outline: 1px solid var(--electric-blue);
+            outline-offset: -1px;
         }
 
-        .contact-text a {
+        .term-panel {
+            min-height: 22rem;
+        }
+
+        .term-panel[hidden] {
+            display: none;
+        }
+
+        .term-link {
             color: var(--light-blue);
             text-decoration: none;
+            border-bottom: 1px dashed rgba(204, 214, 246, 0.35);
             transition: var(--transition);
         }
 
-        .contact-text a:hover {
+        .term-link:hover,
+        .term-link:focus-visible {
+            color: var(--electric-blue);
+            border-bottom-color: var(--electric-blue);
+            outline: none;
+        }
+
+        .term-hint {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .term-hint:hover .tok-comment {
             color: var(--electric-blue);
         }
 
-        .contact-form {
+        /* interactive ./contact.sh wizard */
+        .wizard {
+            cursor: text;
+        }
+
+        .wiz-line {
+            opacity: 1;
+            transform: none;
+        }
+
+        .wiz-body > .wiz-line,
+        .wiz-step,
+        .wiz-log {
+            padding: 0 1.5rem;
+        }
+
+        .wiz-body > .wiz-line {
+            padding-left: 1.5rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .wiz-row {
             display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
+            flex-wrap: wrap;
+            align-items: baseline;
+            column-gap: 0.6rem;
         }
 
-        .form-group {
-            position: relative;
-        }
-
-        .form-input {
-            width: 100%;
-            padding: 1rem;
-            background-color: var(--deep-navy);
-            border: 1px solid var(--slate);
-            border-radius: 4px;
+        .wiz-q {
             color: var(--light-blue);
-            font-family: 'Poppins', sans-serif;
-            transition: var(--transition);
+            white-space: nowrap;
         }
 
-        .form-input:focus {
+        .wiz-mark {
+            color: var(--electric-blue);
+        }
+
+        .wiz-hint {
+            color: #637777;
+            font-style: italic;
+        }
+
+        .wiz-input {
+            flex: 1 1 12rem;
+            min-width: 0;
+            background: transparent;
+            border: none;
             outline: none;
-            border-color: var(--electric-blue);
-            box-shadow: 0 0 0 2px rgba(100, 255, 218, 0.2);
+            padding: 0;
+            color: #ecc48d;
+            caret-color: var(--electric-blue);
+            font: inherit;
+            line-height: inherit;
+            resize: none;
+            overflow: hidden;
         }
 
-        .form-label {
-            position: absolute;
-            left: 1rem;
-            top: 1rem;
-            color: var(--slate);
-            transition: var(--transition);
+        .wiz-input::placeholder {
+            color: #4b6479;
+        }
+
+        .wiz-step.done .wiz-input {
+            color: var(--light-slate);
             pointer-events: none;
         }
 
-        .form-input:focus + .form-label,
-        .form-input:not(:placeholder-shown) + .form-label {
-            top: -0.5rem;
-            left: 0.8rem;
-            font-size: 0.8rem;
-            background-color: var(--deep-navy);
-            padding: 0 0.2rem;
+        .wiz-step.done .wiz-mark {
+            color: #27c93f;
+        }
+
+        .wiz-step.done .wiz-hint,
+        .wiz-step.done .wiz-next {
+            display: none;
+        }
+
+        .wiz-next {
+            background: none;
+            border: 1px solid rgba(100, 255, 218, 0.35);
+            border-radius: 4px;
+            color: var(--electric-blue);
+            font: inherit;
+            font-size: 0.8em;
+            padding: 0 0.5rem;
+            cursor: pointer;
+        }
+
+        .wiz-next:hover {
+            background-color: rgba(100, 255, 218, 0.1);
+        }
+
+        .wiz-err {
+            color: #ff6b81;
+            min-height: 0;
+        }
+
+        .wiz-err:empty {
+            display: none;
+        }
+
+        .wiz-log p {
+            color: var(--light-slate);
+            white-space: pre-wrap;
+        }
+
+        .wiz-log .ok {
             color: var(--electric-blue);
         }
 
-        textarea.form-input {
-            min-height: 150px;
-            resize: vertical;
+        .wiz-log .fail {
+            color: #ff6b81;
         }
 
-        .submit-btn {
-            align-self: flex-start;
-        }
-
-        .submit-btn:disabled {
-            opacity: 0.6;
-            cursor: wait;
+        .wiz-log .term-hint {
+            color: var(--electric-blue);
+            border: 1px solid rgba(100, 255, 218, 0.35);
+            border-radius: 4px;
+            padding: 0 0.5rem;
+            margin-top: 0.4rem;
         }
 
         .form-honeypot {
             display: none;
         }
 
-        .form-status {
-            font-family: 'Fira Code', monospace;
-            font-size: 0.85rem;
-            min-height: 1.4em;
-            color: var(--slate);
-        }
-
-        .form-status.success {
-            color: var(--electric-blue);
-        }
-
-        .form-status.error {
-            color: #ff6b81;
-        }
-
         /* Footer */
-        footer {
-            padding: 2rem 10%;
-            text-align: center;
-            background-color: var(--deep-navy);
-            border-top: 1px solid rgba(100, 255, 218, 0.1);
-        }
-
-        .social-links {
+        /* Footer: the page's status bar, styled like the bars under the editor windows */
+        .status-footer {
             display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
+            justify-content: space-between;
+            align-items: stretch;
+            flex-wrap: wrap;
+            background-color: #1d3b53;
+            border-top: 1px solid rgba(100, 255, 218, 0.12);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--light-slate);
         }
 
-        .social-link {
-            color: var(--light-slate);
-            font-size: 1.5rem;
+        .sf-group {
+            display: flex;
+            align-items: stretch;
+            min-width: 0;
+        }
+
+        .sf-item {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.9rem;
+            color: inherit;
+            text-decoration: none;
+            white-space: nowrap;
             transition: var(--transition);
         }
 
-        .social-link:hover {
-            color: var(--electric-blue);
-            transform: translateY(-3px);
+        .sf-branch {
+            background-color: var(--electric-blue);
+            color: #011627;
+            font-weight: 600;
         }
 
         .copyright {
-            font-family: 'Fira Code', monospace;
-            font-size: 0.9rem;
-            color: var(--slate);
+            color: var(--light-slate);
+        }
+
+        .social-link {
+            font-size: 0.95rem;
+        }
+
+        .status-footer a.sf-item:hover,
+        .status-footer a.sf-item:focus-visible {
+            background-color: rgba(100, 255, 218, 0.12);
+            color: var(--electric-blue);
+            outline: none;
+        }
+
+        .sf-site {
+            color: var(--electric-blue);
         }
 
         /* Scroll Indicator */
@@ -959,8 +1184,7 @@
 
         /* Responsive */
         @media (max-width: 992px) {
-            .about-container,
-            .contact-container {
+            .about-container {
                 grid-template-columns: 1fr;
             }
 
@@ -1017,14 +1241,6 @@
         }
 
         @media (max-width: 576px) {
-            .home-content h1 {
-                font-size: 2.5rem;
-            }
-
-            .home-content h2 {
-                font-size: 1.5rem;
-            }
-
             .editor-body {
                 font-size: 0.78rem;
             }
@@ -1040,6 +1256,86 @@
 
             .term-line {
                 padding-left: 0.75rem;
+            }
+
+            .wiz-body > .wiz-line,
+            .wiz-step,
+            .wiz-log {
+                padding: 0 0.75rem;
+            }
+
+            /* 16px stops iPhones from zooming into the field on focus,
+               so the whole contact terminal uses that size on phones */
+            .contact-term .editor-body {
+                font-size: 15px;
+            }
+
+            .wiz-input {
+                font-size: 16px;
+                flex-basis: 5rem;
+            }
+
+            .wiz-hint {
+                display: none;
+            }
+
+            .term-panel {
+                min-height: 18rem;
+            }
+
+            #home {
+                padding-top: 5.5rem;
+            }
+
+            .status-footer {
+                flex-direction: column;
+            }
+
+            .status-footer .sf-group {
+                justify-content: space-between;
+            }
+
+            .status-footer .social-links {
+                border-top: 1px solid rgba(100, 255, 218, 0.08);
+            }
+
+            .status-footer {
+                font-size: 0.72rem;
+            }
+
+            .sf-item {
+                padding: 0.45rem 0.7rem;
+            }
+
+            .editor-body.hero-body {
+                padding: 1rem 0.75rem 1.25rem;
+            }
+
+            /* the ASCII logo needs width a phone does not have */
+            .nf-logo {
+                display: none;
+            }
+
+            .neofetch {
+                margin: 0.75rem 0 1rem;
+            }
+
+            .nf-key {
+                flex-basis: 4.75rem;
+            }
+
+            .hero-out .help-row {
+                flex-direction: column;
+                gap: 0;
+                margin-bottom: 0.35rem;
+            }
+
+            .hero-out .help-row span:first-child {
+                flex-basis: auto;
+            }
+
+            .hero-prompt .wiz-input {
+                font-size: 16px;
             }
 
             /* justified text leaves big gaps in a narrow phone column */
@@ -1061,7 +1357,7 @@
                 padding-left: 8ch;
             }
 
-            .editor-tab:not(.active),
+            span.editor-tab:not(.active),
             .editor-status-right span:not(:first-child) {
                 display: none;
             }
