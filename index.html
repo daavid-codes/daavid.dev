@@ -9,7 +9,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="stylesheet" href="style.css?v=20261205">
+    <link rel="stylesheet" href="style.css?v=20261205c">
 </head>
 <body>
     <!-- Matrix Background -->
@@ -33,14 +33,63 @@
 
     <!-- Home Section -->
     <section id="home">
-        <div class="home-content fade-in">
-            <div class="typing-text" id="typing-text">
-                Hello, my name is
+        <h1 class="sr-only">Dávid Tóth</h1>
+        <p class="sr-only">Software Engineering Student and Software Engineering Intern at Morgan Stanley, based in Budapest. Focused on Java, Spring Boot, DevOps, CI/CD and cloud.</p>
+
+        <div class="editor hero-term fade-in" id="hero-term">
+            <div class="terminal-header editor-header">
+                <div class="terminal-btn red"></div>
+                <div class="terminal-btn yellow"></div>
+                <div class="terminal-btn green"></div>
+                <div class="editor-tabs">
+                    <span class="editor-tab active">visitor@daavid: ~</span>
+                </div>
             </div>
-            <h1>Dávid Tóth</h1>
-            <h2>Software Engineering Student</h2>
-            <p>I'm a passionate Software Engineering Student specializing in backend systems and cloud solutions. Currently pursuing my degree while building innovative projects that solve real-world problems.</p>
-            <a href="#about" class="btn">View CV</a>
+            <div class="editor-body hero-body" id="hero-body">
+                <p class="hero-line term-out" id="hero-login">Last login: <span id="hero-date">Sat Dec  5 09:41:00 2026</span> on ttys000</p>
+                <p class="hero-line"><span class="tok-prop">david@daavid</span>:<span class="tok-annot">~</span><span class="term-sym">$</span> <span id="hero-cmd">neofetch</span></p>
+
+                <div class="neofetch" id="neofetch">
+                    <pre class="nf-logo" aria-hidden="true">██████████    
+███     ████  
+███       ███ 
+███        ███
+███        ███
+███        ███
+███       ███ 
+███     ████  
+██████████    </pre>
+                    <div class="nf-info">
+                        <div class="nf-title"><span class="tok-prop">david</span>@<span class="tok-prop">daavid</span></div>
+                        <div class="nf-rule" aria-hidden="true">------------</div>
+                            <div class="nf-row"><span class="nf-key">OS:</span> <span class="nf-val">Software Engineer</span></div>
+                            <div class="nf-row"><span class="nf-key">Host:</span> <span class="nf-val">Morgan Stanley (Intern)</span></div>
+                            <div class="nf-row"><span class="nf-key">Kernel:</span> <span class="nf-val">ELTE BSc Software Engineering</span></div>
+                            <div class="nf-row"><span class="nf-key">Uptime:</span> <span class="nf-val"><span id="nf-uptime">20 years, 9 months, 17 days</span></span></div>
+                            <div class="nf-row"><span class="nf-key">Packages:</span> <span class="nf-val">Java, Spring Boot, Gradle, Jenkins, Docker</span></div>
+                            <div class="nf-row"><span class="nf-key">Shell:</span> <span class="nf-val">bash</span></div>
+                            <div class="nf-row"><span class="nf-key">Location:</span> <span class="nf-val">Budapest, Hungary</span></div>
+                            <div class="nf-row"><span class="nf-key">Focus:</span> <span class="nf-val">backend · cloud · DevOps</span></div>
+                        <div class="nf-colors" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                    </div>
+                </div>
+
+                <div class="hero-out" id="hero-out" aria-live="polite"></div>
+
+                <form class="hero-prompt" id="hero-prompt" autocomplete="off">
+                    <label for="hero-input"><span class="tok-prop">david@daavid</span>:<span class="tok-annot">~</span><span class="term-sym">$</span> </label>
+                    <input type="text" id="hero-input" class="wiz-input" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-label="Type a command, for example help" placeholder="type 'help'">
+                </form>
+                <div class="hero-chips" aria-label="Quick commands"><button type="button" class="hero-chip" data-cmd="help">help</button> <button type="button" class="hero-chip" data-cmd="about">about</button> <button type="button" class="hero-chip" data-cmd="studies">studies</button> <button type="button" class="hero-chip" data-cmd="skills">skills</button> <button type="button" class="hero-chip" data-cmd="projects">projects</button> <button type="button" class="hero-chip" data-cmd="contact">contact</button></div>
+            </div>
+            <div class="editor-status">
+                <span><i class="fas fa-code-branch"></i> main</span>
+                <span class="editor-status-right">
+                    <span>visitor@daavid</span>
+                    <span>UTF-8</span>
+                    <span>bash</span>
+                </span>
+            </div>
         </div>
     </section>
 
@@ -379,6 +428,6 @@
         <i class="fas fa-arrow-up"></i>
     </div>
 
-    <script src="index.js?v=20261205"></script>
+    <script src="index.js?v=20261205c"></script>
 </body>
 </html>

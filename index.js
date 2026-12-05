@@ -39,8 +39,151 @@
 
         setInterval(draw, 30);
 
-        // Typing Effect
-       
+        // Hero: a terminal that runs neofetch, then lets visitors type commands
+        const heroTerm = document.getElementById('hero-term');
+
+        if (heroTerm) {
+            const out = document.getElementById('hero-out');
+            const input = document.getElementById('hero-input');
+            const prompt = document.getElementById('hero-prompt');
+            const heroBody = document.getElementById('hero-body');
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const wait = ms => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
+            const history = [];
+            let histPos = 0;
+
+            // "Last login" uses the visitor's own clock, uptime counts from the birthday
+            const now = new Date();
+            const pad = n => String(n).padStart(2, ' ');
+            document.getElementById('hero-date').textContent =
+                `${now.toLocaleDateString('en-US', { weekday: 'short' })} ${now.toLocaleDateString('en-US', { month: 'short' })} ${pad(now.getDate())} ` +
+                `${now.toTimeString().slice(0, 8)} ${now.getFullYear()}`;
+
+            const born = new Date(2006, 1, 18);
+            let y = now.getFullYear() - born.getFullYear();
+            let m = now.getMonth() - born.getMonth();
+            let d = now.getDate() - born.getDate();
+            if (d < 0) { m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+            if (m < 0) { y--; m += 12; }
+            const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+            document.getElementById('nf-uptime').textContent = `${plural(y, 'year')}, ${plural(m, 'month')}, ${plural(d, 'day')}`;
+
+            // intro: type "neofetch", then reveal its output line by line
+            const cmd = document.getElementById('hero-cmd');
+            const typed = cmd.textContent;
+            const reveal = [...heroTerm.querySelectorAll('.nf-logo, .nf-title, .nf-rule, .nf-row, .nf-colors, .hero-prompt, .hero-chips')];
+            if (!reduceMotion) {
+                cmd.textContent = '';
+                reveal.forEach(el => el.classList.add('reveal'));
+                (async () => {
+                    await wait(500);
+                    for (const ch of typed) { cmd.textContent += ch; await wait(70); }
+                    await wait(250);
+                    for (const el of reveal) { el.classList.add('shown'); await wait(60); }
+                })();
+            }
+
+            const print = (text, cls = '') => {
+                const p = document.createElement('p');
+                p.textContent = text;
+                if (cls) p.className = cls;
+                out.appendChild(p);
+            };
+            const goTo = id => {
+                const el = document.getElementById(id);
+                if (el) setTimeout(() => el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }), reduceMotion ? 0 : 350);
+            };
+            const sections = ['about', 'studies', 'skills', 'projects', 'contact'];
+            const commands = {
+                help: () => {
+                    print('Available commands:');
+                    [['about studies skills projects contact', 'jump to a section'],
+                     ['whoami ls neofetch clear history', 'the usual'],
+                     ['sudo hire-me', 'you know you want to']].forEach(([c, d]) => {
+                        const row = document.createElement('p');
+                        row.className = 'help-row';
+                        row.append(Object.assign(document.createElement('span'), { textContent: c }),
+                                   Object.assign(document.createElement('span'), { textContent: '# ' + d }));
+                        out.appendChild(row);
+                    });
+                },
+                whoami: () => print('Dávid Tóth - Software Engineering Student & Intern @ Morgan Stanley'),
+                ls: () => print(sections.map(x => x + '/').join('  ')),
+                neofetch: () => { print('Already on screen ↑', 'dim'); heroTerm.scrollIntoView({ behavior: 'smooth' }); },
+                clear: () => { out.textContent = ''; },
+                history: () => history.forEach((h, i) => print(`  ${String(i + 1).padStart(3)}  ${h}`)),
+                exit: () => { print('logout... just kidding, there is more below ↓', 'dim'); goTo('about'); },
+                'rm -rf /': () => print('Nice try. Permission denied.', 'warn'),
+                'sudo hire-me': async () => {
+                    print('[sudo] password for visitor: ********', 'dim');
+                    await wait(500);
+                    print('Permission granted. Opening contact.sh...', 'ok');
+                    const tab = document.getElementById('tab-mail');
+                    goTo('contact');
+                    if (tab) setTimeout(() => tab.click(), reduceMotion ? 0 : 900);
+                }
+            };
+            sections.forEach(sec => {
+                commands[sec] = () => { print(`cd ~/${sec}`, 'dim'); goTo(sec); };
+            });
+
+            const run = async raw => {
+                const line = raw.trim().replace(/\s+/g, ' ');
+                const echo = document.createElement('p');
+                echo.className = 'cmd';
+                echo.textContent = `david@daavid:~$ ${raw}`;
+                out.appendChild(echo);
+                if (!line) return;
+                history.push(line);
+                histPos = history.length;
+
+                let key = line.toLowerCase();
+                if (key.startsWith('cd ')) key = key.slice(3).replace(/^~?\/?|\/$/g, '');
+                if (commands[key]) await commands[key]();
+                else if (key.startsWith('sudo ')) print('visitor is not in the sudoers file. This incident will be reported.', 'warn');
+                else print(`bash: ${line.split(' ')[0]}: command not found. Type 'help' to see what works.`, 'warn');
+
+                // keep the terminal from growing forever
+                while (out.children.length > 40) out.firstChild.remove();
+                input.scrollIntoView({ block: 'nearest' });
+            };
+
+            prompt.addEventListener('submit', e => {
+                e.preventDefault();
+                const value = input.value;
+                input.value = '';
+                run(value);
+            });
+
+            input.addEventListener('keydown', e => {
+                if (e.key === 'ArrowUp' && histPos > 0) {
+                    e.preventDefault();
+                    input.value = history[--histPos];
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    histPos = Math.min(histPos + 1, history.length);
+                    input.value = history[histPos] || '';
+                } else if (e.key === 'Tab' && input.value.trim()) {
+                    // tab completion, like a real shell
+                    const v = input.value.trim().toLowerCase();
+                    const match = Object.keys(commands).filter(c => c.startsWith(v));
+                    if (match.length) {
+                        e.preventDefault();
+                        if (match.length === 1) input.value = match[0];
+                        else print(match.join('  '), 'dim');
+                    }
+                }
+            });
+
+            heroTerm.querySelectorAll('.hero-chip').forEach(chip => chip.addEventListener('click', () => run(chip.dataset.cmd)));
+
+            // clicking inside the terminal focuses the prompt (never on page load, so phones don't pop a keyboard)
+            heroBody.addEventListener('click', e => {
+                if (e.target.closest('button, a, input') || window.getSelection().toString()) return;
+                input.focus({ preventScroll: true });
+            });
+        }
+
 
         // Scroll Indicator
         const scrollIndicator = document.querySelector('.scroll-indicator');
