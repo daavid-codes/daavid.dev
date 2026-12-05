@@ -154,11 +154,30 @@
                 const el = document.getElementById(id);
                 if (el) setTimeout(() => el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }), reduceMotion ? 0 : 350);
             };
+            // key/value lines like the cat output in the About and Contact terminals
+            const printKV = (key, value, href) => {
+                const p = document.createElement('p');
+                const k = Object.assign(document.createElement('span'), { className: 'tok-type', textContent: key.padEnd(11) });
+                const v = href
+                    ? Object.assign(document.createElement('a'), { className: 'term-link', href, textContent: value })
+                    : Object.assign(document.createElement('span'), { className: 'term-out', textContent: value });
+                if (href && href.startsWith('http')) { v.target = '_blank'; v.rel = 'noopener'; }
+                p.append(k, v);
+                out.appendChild(p);
+            };
+            const openMail = () => {
+                const tab = document.getElementById('tab-mail');
+                goTo('contact');
+                if (tab) setTimeout(() => tab.click(), reduceMotion ? 0 : 900);
+            };
             const sections = ['about', 'studies', 'skills', 'projects', 'contact'];
             const commands = {
                 help: () => {
                     print('Available commands:');
                     [['about studies skills projects contact', 'jump to a section'],
+                     ['cat bio.txt  cat contact.txt', 'read a file'],
+                     ['./contact.sh', 'send me a message'],
+                     ['git log  cat Skills.java', 'studies & skills'],
                      ['whoami ls neofetch clear history', 'the usual'],
                      ['sudo hire-me', 'you know you want to']].forEach(([c, d]) => {
                         const row = document.createElement('p');
@@ -169,7 +188,25 @@
                     });
                 },
                 whoami: () => print('Dávid Tóth - Software Engineering Student & Intern @ Morgan Stanley'),
-                ls: () => print(sections.map(x => x + '/').join('  ')),
+                ls: () => print([...sections.map(x => x + '/'), 'bio.txt', 'contact.txt', 'contact.sh', 'Skills.java'].join('  ')),
+                'ls -la': () => commands.ls(),
+                'cat bio.txt': () => {
+                    printKV('Born:', '2006.02.18');
+                    printKV('Location:', 'Budapest, Hungary');
+                    printKV('Education:', 'Student at ELTE - BSc in Software Engineering');
+                },
+                'cat contact.txt': () => {
+                    printKV('Email:', 'david@daavid.dev', 'mailto:david@daavid.dev');
+                    printKV('Phone:', '+36 70 608 4996', 'tel:+36706084996');
+                    printKV('GitHub:', 'github.com/daavid-codes', 'https://github.com/daavid-codes');
+                    printKV('LinkedIn:', 'linkedin.com/in/tothdavid1', 'https://linkedin.com/in/tothdavid1/');
+                    print('# want to write me a message? run ./contact.sh', 'dim');
+                },
+                './contact.sh': () => { print('Starting contact.sh...', 'ok'); openMail(); },
+                'bash contact.sh': () => commands['./contact.sh'](),
+                'cat skills.java': () => { print('Opening Skills.java...', 'dim'); goTo('skills'); },
+                'git log --graph --all': () => { print('Opening git log...', 'dim'); goTo('studies'); },
+                'git log': () => commands['git log --graph --all'](),
                 neofetch: () => { print('Already on screen ↑', 'dim'); heroTerm.scrollIntoView({ behavior: 'smooth' }); },
                 clear: () => { out.textContent = ''; },
                 history: () => history.forEach((h, i) => print(`  ${String(i + 1).padStart(3)}  ${h}`)),
@@ -179,9 +216,7 @@
                     print('[sudo] password for visitor: ********', 'dim');
                     await wait(500);
                     print('Permission granted. Opening contact.sh...', 'ok');
-                    const tab = document.getElementById('tab-mail');
-                    goTo('contact');
-                    if (tab) setTimeout(() => tab.click(), reduceMotion ? 0 : 900);
+                    openMail();
                 }
             };
             sections.forEach(sec => {
@@ -201,6 +236,8 @@
                 let key = line.toLowerCase();
                 if (key.startsWith('cd ')) key = key.slice(3).replace(/^~?\/?|\/$/g, '');
                 if (commands[key]) await commands[key]();
+                else if (key.startsWith('cat ')) print(`cat: ${line.slice(4)}: No such file or directory`, 'warn');
+                else if (key === 'cat') print('usage: cat <file>   try: cat bio.txt', 'dim');
                 else if (key.startsWith('sudo ')) print('visitor is not in the sudoers file. This incident will be reported.', 'warn');
                 else print(`bash: ${line.split(' ')[0]}: command not found. Type 'help' to see what works.`, 'warn');
 
