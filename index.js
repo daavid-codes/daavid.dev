@@ -301,6 +301,31 @@
             });
         });
 
+        // Navbar: highlight the section on screen and show it as a path after the logo (daavid.dev/Skills)
+        const logoPath = document.getElementById('logo-path');
+        const navItems = [...document.querySelectorAll('.nav-links a')];
+        const navSections = navItems.map(a => document.querySelector(a.getAttribute('href')));
+        let currentSection = -1;
+
+        const updateCurrentSection = () => {
+            const line = window.innerHeight * 0.4;
+            let idx = 0;
+            navSections.forEach((sec, i) => { if (sec && sec.getBoundingClientRect().top <= line) idx = i; });
+            // the last section may be too short to reach the line, so count the page bottom as it
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) idx = navSections.length - 1;
+            if (idx === currentSection) return;
+            currentSection = idx;
+            navItems.forEach((a, i) => {
+                a.classList.toggle('current', i === idx);
+                if (i === idx) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+            });
+            logoPath.textContent = navItems[idx].textContent.replace(/^\s*\d+\s*/, '');
+        };
+
+        window.addEventListener('scroll', updateCurrentSection, { passive: true });
+        window.addEventListener('resize', updateCurrentSection);
+        updateCurrentSection();
+
         // Mobile Menu
         const menuBtn = document.querySelector('.menu-btn');
         const navLinks = document.querySelector('.nav-links');

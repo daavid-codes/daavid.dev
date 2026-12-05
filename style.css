@@ -88,13 +88,25 @@
             transition: var(--transition);
         }
 
-        .nav-links a:hover::after {
+        .nav-links a:hover::after,
+        .nav-links a.current::after {
             width: 100%;
         }
 
+        .nav-links a.current {
+            color: var(--electric-blue);
+        }
+
+        /* the section you're on, shown as a path after the logo: daavid.dev/Skills */
+        .logo-path {
+            color: var(--light-slate);
+            font-weight: 400;
+        }
+
+
         .nav-links a span {
             color: var(--electric-blue);
-            margin-right: 5px;
+            margin-right: 2px;
         }
 
         .menu-btn {
