@@ -286,7 +286,12 @@
         // Scroll Indicator
         const scrollIndicator = document.querySelector('.scroll-indicator');
 
+        const footer = document.querySelector('.status-footer');
+
         window.addEventListener('scroll', () => {
+            // keep the button above the footer's status bar instead of covering it
+            const lift = Math.max(0, window.innerHeight - footer.getBoundingClientRect().top);
+            scrollIndicator.style.bottom = lift ? `calc(2rem + ${lift}px)` : '';
             if (window.pageYOffset > 300) {
                 scrollIndicator.classList.add('active');
             } else {

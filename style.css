@@ -1080,35 +1080,59 @@
         }
 
         /* Footer */
-        footer {
-            padding: 2rem 10%;
-            text-align: center;
-            background-color: var(--deep-navy);
-            border-top: 1px solid rgba(100, 255, 218, 0.1);
-        }
-
-        .social-links {
+        /* Footer: the page's status bar, styled like the bars under the editor windows */
+        .status-footer {
             display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
+            justify-content: space-between;
+            align-items: stretch;
+            flex-wrap: wrap;
+            background-color: #1d3b53;
+            border-top: 1px solid rgba(100, 255, 218, 0.12);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--light-slate);
         }
 
-        .social-link {
-            color: var(--light-slate);
-            font-size: 1.5rem;
+        .sf-group {
+            display: flex;
+            align-items: stretch;
+            min-width: 0;
+        }
+
+        .sf-item {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.9rem;
+            color: inherit;
+            text-decoration: none;
+            white-space: nowrap;
             transition: var(--transition);
         }
 
-        .social-link:hover {
-            color: var(--electric-blue);
-            transform: translateY(-3px);
+        .sf-branch {
+            background-color: var(--electric-blue);
+            color: #011627;
+            font-weight: 600;
         }
 
         .copyright {
-            font-family: 'Fira Code', monospace;
-            font-size: 0.9rem;
-            color: var(--slate);
+            color: var(--light-slate);
+        }
+
+        .social-link {
+            font-size: 0.95rem;
+        }
+
+        .status-footer a.sf-item:hover,
+        .status-footer a.sf-item:focus-visible {
+            background-color: rgba(100, 255, 218, 0.12);
+            color: var(--electric-blue);
+            outline: none;
+        }
+
+        .sf-site {
+            color: var(--electric-blue);
         }
 
         /* Scroll Indicator */
@@ -1261,6 +1285,26 @@
 
             #home {
                 padding-top: 5.5rem;
+            }
+
+            .status-footer {
+                flex-direction: column;
+            }
+
+            .status-footer .sf-group {
+                justify-content: space-between;
+            }
+
+            .status-footer .social-links {
+                border-top: 1px solid rgba(100, 255, 218, 0.08);
+            }
+
+            .status-footer {
+                font-size: 0.72rem;
+            }
+
+            .sf-item {
+                padding: 0.45rem 0.7rem;
             }
 
             .editor-body.hero-body {
